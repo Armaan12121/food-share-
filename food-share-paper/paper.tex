@@ -1,0 +1,762 @@
+% ============================================================
+% Food Share: Excess Food Redistribution Platform
+% Comprehensive Technical Report — LaTeX (Overleaf Compatible)
+% ============================================================
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ─────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{amsmath}
+\usepackage{array}
+
+% ── TikZ Libraries ──────────────────────────────────────────
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds, shadows.blur}
+
+% ── Colors ───────────────────────────────────────────────────
+\definecolor{primary}{HTML}{6C63FF}
+\definecolor{secondary}{HTML}{00C853}
+\definecolor{accent}{HTML}{FF6D00}
+\definecolor{darkbg}{HTML}{0F0F1A}
+\definecolor{cardbg}{HTML}{1A1A2E}
+\definecolor{codebg}{HTML}{F5F5F5}
+\definecolor{linkblue}{HTML}{2979FF}
+
+% ── Hyperref Setup ───────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=linkblue,
+    citecolor=primary,
+    pdfauthor={Food Share Team},
+    pdftitle={Food Share: Excess Food Redistribution Platform},
+}
+
+% ── Header / Footer ─────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{gray}{Food Share — Technical Report}}
+\fancyhead[R]{\small\textcolor{gray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Code Listing Style ──────────────────────────────────────
+\lstdefinestyle{jsstyle}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{primary}\bfseries,
+    stringstyle=\color{secondary},
+    commentstyle=\color{gray}\itshape,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!30},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    tabsize=2,
+    showstringspaces=false,
+}
+\lstset{style=jsstyle}
+
+% ── Section Formatting ──────────────────────────────────────
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{primary!80!black}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{primary!60!black}}{\thesubsubsection}{1em}{}
+
+% ============================================================
+\begin{document}
+
+% ── Title Page ───────────────────────────────────────────────
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\Huge\bfseries\textcolor{primary}{Food Share}}\\[0.5cm]
+    {\Large\textcolor{gray}{Excess Food Redistribution Platform}}\\[2cm]
+
+    \begin{tikzpicture}
+        % Decorative logo
+        \fill[primary!20, rounded corners=15pt] (-3,-2) rectangle (3,2);
+        \node[font=\fontsize{60}{60}\selectfont] at (0,0) {🍲};
+    \end{tikzpicture}
+
+    \vspace{2cm}
+
+    {\large\textbf{A Comprehensive Technical Report}}\\[0.5cm]
+    {\large on the Design, Architecture, and Implementation of a}\\[0.3cm]
+    {\large Web-Based Food Sharing \& Redistribution System}\\[2cm]
+
+    \begin{tabular}{rl}
+        \textbf{Platform:}   & React.js (Vite) Single-Page Application \\
+        \textbf{Tech Stack:} & React 18, React Router v6, Vite 6 \\
+        \textbf{Version:}    & 1.0.0 \\
+        \textbf{Date:}       & March 2026 \\
+    \end{tabular}
+
+    \vfill
+    {\small Prepared for Lab Record Submission}
+\end{titlepage}
+
+% ── Table of Contents ────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+Food waste is one of the most pressing global challenges. According to the United Nations, approximately \textbf{1.3 billion tonnes} of food is wasted annually worldwide, while nearly \textbf{828 million people} suffer from chronic hunger. This paradox highlights the urgent need for efficient food redistribution systems.
+
+\textbf{Food Share} is a modern web-based platform designed to bridge the gap between food surplus and food scarcity. It enables \textit{donors} (restaurants, cafés, event organizers, households) to post excess food and \textit{organizations} (NGOs, shelters, charities) to discover, accept, and arrange pickup of that food for redistribution to those in need.
+
+\subsection{Problem Statement}
+
+\begin{itemize}[leftmargin=*]
+    \item Restaurants and events generate large quantities of leftover food that is discarded daily.
+    \item NGOs and shelters often lack a reliable, real-time channel to discover nearby excess food.
+    \item No centralized platform exists to coordinate the lifecycle from food posting to successful redistribution.
+\end{itemize}
+
+\subsection{Objective}
+
+To develop a responsive, user-friendly web application that:
+\begin{enumerate}[leftmargin=*]
+    \item Enables donors to post excess food with details (name, quantity, location, expiry time).
+    \item Notifies registered organizations in real time about new food availability.
+    \item Provides organizations with tools to search, filter, accept, and complete food pickups.
+    \item Tracks the complete lifecycle of food posts: \texttt{Available → Accepted → Completed}.
+\end{enumerate}
+
+% ============================================================
+\section{Complete Feature Set}
+% ============================================================
+
+\subsection{User Roles}
+
+The platform supports two primary user roles:
+
+\begin{table}[H]
+    \centering
+    \caption{User Roles and Capabilities}
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \textbf{Role} & \textbf{Capabilities} \\
+        \hline
+        \textbf{Donor} & Post excess food, view posted food cards, track post status, receive success confirmations \\
+        \hline
+        \textbf{Organization} & Browse all food posts, search \& filter, request pickups, mark pickups complete, receive notifications \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\subsection{Feature Matrix}
+
+\begin{table}[H]
+    \centering
+    \caption{Comprehensive Feature Matrix}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \textbf{Category} & \textbf{Feature} & \textbf{Description} \\
+        \hline
+        \multirow{5}{*}{\textbf{Donor Features}}
+         & Food Posting Form        & Six-field validated form (food name, quantity, donor, location, expiry, description) \\
+         & Form Validation          & Real-time client-side validation with inline error messages \\
+         & Success Feedback         & Toast notification on successful submission (auto-dismiss 3s) \\
+         & Post History             & Dashboard showing all posted food items with status badges \\
+         & Auto-reset Form          & Form fields clear automatically after successful submission \\
+        \hline
+        \multirow{5}{*}{\textbf{Organization Features}}
+         & Food Discovery           & Browse all available food posts from all donors \\
+         & Search                   & Full-text search across food name, location, and donor \\
+         & Status Filters           & Filter by All / Available / Accepted / Completed \\
+         & Pickup Request           & One-click ``Request Pickup'' action on available posts \\
+         & Completion Tracking      & ``Mark Completed'' action for accepted pickups \\
+        \hline
+        \multirow{4}{*}{\textbf{Notification System}}
+         & Real-time Alerts         & Instant notifications when new food is posted \\
+         & Unread Badge Counter     & Live badge count on the notification bell \\
+         & Notification Panel       & Slide-out panel with timestamped notification history \\
+         & Mark-as-Read             & Auto-marks all notifications read when panel is opened \\
+        \hline
+        \multirow{4}{*}{\textbf{UI / UX}}
+         & Responsive Layout        & Mobile-first design with CSS custom properties \\
+         & Glassmorphism Design     & Modern frosted-glass UI with dark theme \\
+         & Micro-animations         & Fade-in-up entrance animations for all components \\
+         & Keyboard Support         & Escape key closes notification panel \\
+        \hline
+        \multirow{3}{*}{\textbf{Navigation}}
+         & SPA Routing              & Client-side routing via React Router v6 \\
+         & Active Link Highlighting & Current page highlighted in navbar \\
+         & Role-based Entry Points  & ``I Have Food'' / ``I'm an Organization'' hero CTAs \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\subsection{Food Post Lifecycle}
+
+Each food post follows a well-defined state machine:
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=3.5cm,
+        state/.style={
+            rectangle, rounded corners=8pt,
+            minimum width=3cm, minimum height=1.2cm,
+            draw=primary, thick, fill=primary!10,
+            font=\bfseries, text=primary!80!black, align=center
+        },
+        every edge/.style={draw, -Stealth, thick, color=gray!70},
+    ]
+        \node[state] (available) {Available};
+        \node[state, right of=available] (accepted) {Accepted};
+        \node[state, right of=accepted] (completed) {Completed};
+
+        \draw[->] (available) -- node[above, font=\small, text=gray] {Org requests pickup} (accepted);
+        \draw[->] (accepted)  -- node[above, font=\small, text=gray] {Org marks complete}  (completed);
+
+        % Labels below
+        \node[below=0.4cm, font=\footnotesize\itshape, text=gray] at (available.south) {Donor posts food};
+        \node[below=0.4cm, font=\footnotesize\itshape, text=gray] at (accepted.south) {Pickup in progress};
+        \node[below=0.4cm, font=\footnotesize\itshape, text=gray] at (completed.south) {Food redistributed};
+    \end{tikzpicture}
+    \caption{Food Post State Machine — Lifecycle Flow}
+\end{figure}
+
+% ============================================================
+\section{Technical Stack}
+% ============================================================
+
+\begin{table}[H]
+    \centering
+    \caption{Technology Stack}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \textbf{Layer} & \textbf{Technology} & \textbf{Purpose} \\
+        \hline
+        Frontend Framework & React 18.3         & Component-based UI with hooks and class components \\
+        Build Tool         & Vite 6.0           & Lightning-fast HMR and optimized production builds \\
+        Routing            & React Router v6    & Declarative client-side routing \\
+        State Management   & useReducer + Context API & Centralized, predictable state via dispatched actions \\
+        Styling            & Vanilla CSS        & Custom properties, glassmorphism, responsive grids \\
+        Language           & JavaScript (ES6+)  & Modern JS with JSX syntax \\
+        Package Manager    & npm                & Dependency management \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\subsection{React Hooks and Patterns Used}
+
+The application demonstrates a comprehensive set of React patterns:
+
+\begin{table}[H]
+    \centering
+    \caption{React Patterns and Hooks Utilized}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \textbf{Pattern / Hook} & \textbf{Used In} & \textbf{Purpose} \\
+        \hline
+        \texttt{useReducer}     & FoodContext       & Central state reducer for posts, notifications, IDs \\
+        \texttt{useContext}     & OrgDashboard, Navbar & Access global state without prop drilling \\
+        \texttt{useState}       & NotificationPanel, OrgDashboard & Local component state (filter, search, toast) \\
+        \texttt{useEffect}      & NotificationPanel & Side effects: sync data, keyboard listeners, timers \\
+        \texttt{useCallback}    & FoodContext       & Memoized dispatch wrappers to prevent re-renders \\
+        \texttt{useRef}         & OrgDashboard      & Auto-focus search input on mount \\
+        \texttt{useLocation}    & Navbar            & Read current URL for active link highlighting \\
+        Class Component         & DonorForm         & Stateful class with \texttt{this.state} and lifecycle \\
+        Stateless Class Comp.   & FoodCard          & Props-only class component for rendering food cards \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+% ============================================================
+\section{System Architecture}
+% ============================================================
+
+\subsection{High-Level Architecture Diagram}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        box/.style={
+            rectangle, rounded corners=6pt, minimum width=3.8cm, minimum height=1.4cm,
+            draw=#1, thick, fill=#1!8, font=\small\bfseries, align=center, text=#1!80!black
+        },
+        arrow/.style={-Stealth, thick, color=gray!60},
+        label/.style={font=\scriptsize\itshape, text=gray},
+    ]
+        % ── User Layer ──
+        \node[box=accent] (donor) at (-4, 6) {Donor\\(Browser)};
+        \node[box=accent] (org)   at ( 4, 6) {Organization\\(Browser)};
+
+        % ── Presentation Layer ──
+        \node[box=primary, minimum width=10cm] (spa) at (0, 4) {React SPA (Vite Dev Server / Static Build)};
+
+        % ── Routing Layer ──
+        \node[box=primary!70] (router) at (0, 2.5) {React Router v6 — Client-Side Routing};
+
+        % ── Pages ──
+        \node[box=secondary, minimum width=2.8cm] (home)  at (-4, 1) {Home\\Page};
+        \node[box=secondary, minimum width=2.8cm] (ddash) at ( 0, 1) {Donor\\Dashboard};
+        \node[box=secondary, minimum width=2.8cm] (odash) at ( 4, 1) {Organization\\Dashboard};
+
+        % ── Component Layer ──
+        \node[box=primary!50, minimum width=10cm] (comps) at (0, -0.8) {Shared Components: Navbar, Footer, FoodCard, DonorForm, NotificationPanel};
+
+        % ── State Layer ──
+        \node[box=accent!80!red, minimum width=10cm] (ctx) at (0, -2.5) {FoodContext (useReducer + Context API) — Global State Store};
+
+        % ── Arrows ──
+        \draw[arrow] (donor.south) -- (spa.north -| donor);
+        \draw[arrow] (org.south)   -- (spa.north -| org);
+        \draw[arrow] (spa.south)   -- (router.north);
+        \draw[arrow] (router.south -| home.north)   -- (home.north);
+        \draw[arrow] (router.south)                  -- (ddash.north);
+        \draw[arrow] (router.south -| odash.north)   -- (odash.north);
+        \draw[arrow] (home.south)  -- (comps.north -| home.south);
+        \draw[arrow] (ddash.south) -- (comps.north);
+        \draw[arrow] (odash.south) -- (comps.north -| odash.south);
+        \draw[arrow] (comps.south) -- (ctx.north);
+    \end{tikzpicture}
+    \caption{High-Level System Architecture — Layered View}
+\end{figure}
+
+\subsection{Component Architecture Diagram}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        comp/.style={
+            rectangle, rounded corners=5pt, minimum width=2.8cm, minimum height=1cm,
+            draw=#1, thick, fill=#1!10, font=\footnotesize\bfseries, align=center
+        },
+        arrow/.style={-Stealth, thick, color=gray!50},
+        provides/.style={-Stealth, dashed, thick, color=primary!60},
+    ]
+        % App
+        \node[comp=primary] (app) at (0, 5) {App.jsx};
+
+        % Context Provider wraps everything
+        \node[comp=accent!80!red, minimum width=11cm, minimum height=0.9cm] (provider) at (0, 3.8) {FoodProvider (Context + Reducer)};
+
+        % Layout
+        \node[comp=secondary] (navbar) at (-4, 2.5) {Navbar};
+        \node[comp=secondary] (footer) at ( 4, 2.5) {Footer};
+
+        % Pages
+        \node[comp=primary!70] (home)  at (-4, 1) {Home};
+        \node[comp=primary!70] (ddash) at ( 0, 1) {DonorDashboard};
+        \node[comp=primary!70] (odash) at ( 4, 1) {OrgDashboard};
+
+        % Components
+        \node[comp=secondary!80] (dform) at (-1.5, -0.8) {DonorForm\\(Class)};
+        \node[comp=secondary!80] (fcard) at ( 2, -0.8) {FoodCard\\(Class)};
+        \node[comp=secondary!80] (notif) at (-4, -0.8) {NotificationPanel\\(Function)};
+
+        % Arrows
+        \draw[arrow] (app) -- (provider);
+        \draw[arrow] (provider.south -| navbar) -- (navbar);
+        \draw[arrow] (provider.south -| footer) -- (footer);
+        \draw[arrow] (navbar.south) -- (home.north);
+        \draw[arrow] (provider.south) -- (ddash.north);
+        \draw[arrow] (provider.south -| odash) -- (odash.north);
+        \draw[arrow] (ddash.south) -- (dform.north);
+        \draw[arrow] (ddash.south) -- (fcard.north);
+        \draw[arrow] (odash.south) -- (fcard.north east);
+        \draw[arrow] (navbar.south) -- (notif.north);
+
+        % Context subscription arrows
+        \draw[provides] (provider.south) to[out=-110, in=90] (notif.north east);
+    \end{tikzpicture}
+    \caption{Component Hierarchy and Relationships}
+\end{figure}
+
+\subsection{State Management — Reducer Action Flow}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        action/.style={
+            rectangle, rounded corners=5pt, minimum width=3cm, minimum height=0.9cm,
+            draw=primary, thick, fill=primary!10, font=\footnotesize\bfseries, align=center
+        },
+        state/.style={
+            rectangle, rounded corners=5pt, minimum width=3.5cm, minimum height=0.9cm,
+            draw=secondary, thick, fill=secondary!10, font=\footnotesize\bfseries, align=center
+        },
+        arrow/.style={-Stealth, thick, color=gray!60},
+    ]
+        % Central reducer
+        \node[rectangle, rounded corners=8pt, minimum width=4cm, minimum height=1.4cm,
+              draw=accent, very thick, fill=accent!10, font=\bfseries, align=center] (reducer) at (0,0) {foodReducer};
+
+        % Actions (left)
+        \node[action] (add)      at (-5,  1.5) {ADD\_POST};
+        \node[action] (accept)   at (-5,  0.3) {ACCEPT\_POST};
+        \node[action] (complete) at (-5, -0.9) {COMPLETE\_POST};
+        \node[action] (markread) at (-5, -2.1) {MARK\_NOTIFS\_READ};
+
+        % State (right)
+        \node[state] (posts)  at (5,  1.2) {posts[ ]};
+        \node[state] (notifs) at (5,  0)   {notifications[ ]};
+        \node[state] (ids)    at (5, -1.2) {nextId, nextNotifId};
+
+        % Arrows
+        \draw[arrow] (add.east)      -- (reducer.west |- add);
+        \draw[arrow] (accept.east)   -- (reducer.west |- accept);
+        \draw[arrow] (complete.east) -- (reducer.west |- complete);
+        \draw[arrow] (markread.east) -- (reducer.west |- markread);
+
+        \draw[arrow] (reducer.east |- posts)  -- (posts.west);
+        \draw[arrow] (reducer.east |- notifs) -- (notifs.west);
+        \draw[arrow] (reducer.east |- ids)    -- (ids.west);
+    \end{tikzpicture}
+    \caption{State Management — Reducer Actions and State Shape}
+\end{figure}
+
+% ============================================================
+\section{Data Flow Diagram (DFD)}
+% ============================================================
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        entity/.style={
+            rectangle, minimum width=2.5cm, minimum height=1cm,
+            draw=accent, very thick, fill=accent!10, font=\small\bfseries, align=center
+        },
+        process/.style={
+            circle, minimum size=2cm,
+            draw=primary, thick, fill=primary!10, font=\scriptsize\bfseries, align=center
+        },
+        store/.style={
+            rectangle, minimum width=3cm, minimum height=0.8cm,
+            draw=secondary, thick, fill=secondary!10, font=\small\bfseries, align=center
+        },
+        arrow/.style={-Stealth, thick, color=gray!60},
+        label/.style={font=\scriptsize, text=gray, align=center, fill=white, inner sep=1pt},
+    ]
+        % Entities
+        \node[entity] (donor) at (-5, 3)  {Donor};
+        \node[entity] (org)   at ( 5, 3)  {Organization};
+
+        % Processes
+        \node[process] (post)   at (-3,  0)  {Post\\Food};
+        \node[process] (browse) at ( 3,  0)  {Browse \&\\Filter};
+        \node[process] (notify) at ( 0, -2)  {Generate\\Notification};
+        \node[process] (pickup) at ( 5, -2)  {Process\\Pickup};
+
+        % Data Stores
+        \node[store] (poststore)  at (0,  1) {D1: Food Posts};
+        \node[store] (notifstore) at (0, -4) {D2: Notifications};
+
+        % Flows
+        \draw[arrow] (donor) -- node[label, left] {Food details} (post);
+        \draw[arrow] (post) -- node[label, above] {New post} (poststore);
+        \draw[arrow] (poststore) -- node[label, above] {All posts} (browse);
+        \draw[arrow] (browse) -- node[label, right] {Post list} (org);
+        \draw[arrow] (post) -- node[label, left] {Trigger} (notify);
+        \draw[arrow] (notify) -- node[label, below] {Store} (notifstore);
+        \draw[arrow] (notifstore.east) -- node[label, below] {Alerts} (pickup);
+        \draw[arrow] (org) -- node[label, right] {Accept / Complete} (pickup);
+        \draw[arrow] (pickup) -- node[label, right] {Update status} (poststore.east |- pickup.north);
+    \end{tikzpicture}
+    \caption{Level-1 Data Flow Diagram}
+\end{figure}
+
+% ============================================================
+\section{User Interface Flow}
+% ============================================================
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        screen/.style={
+            rectangle, rounded corners=8pt, minimum width=3.5cm, minimum height=1.5cm,
+            draw=primary, thick, fill=primary!8, font=\small\bfseries, align=center,
+            drop shadow={shadow xshift=1pt, shadow yshift=-1pt, opacity=0.15}
+        },
+        arrow/.style={-Stealth, thick, color=primary!50},
+        label/.style={font=\scriptsize, text=gray, fill=white, inner sep=2pt},
+    ]
+        \node[screen] (home) at (0, 4) {Home Page\\(Hero + Stats)};
+        \node[screen] (donor) at (-4, 1.5) {Donor\\Dashboard};
+        \node[screen] (org) at (4, 1.5) {Organization\\Dashboard};
+        \node[screen] (form) at (-4, -1) {Food Posting\\Form};
+        \node[screen] (cards) at (-4, -3.5) {Posted Food\\Cards};
+        \node[screen] (search) at (4, -1) {Search \&\\Filter Panel};
+        \node[screen] (foodlist) at (4, -3.5) {Available Food\\Grid + Actions};
+        \node[screen, draw=accent] (notif) at (0, 1.5) {Notification\\Panel};
+
+        \draw[arrow] (home) -- node[label, left]  {``I Have Food''} (donor);
+        \draw[arrow] (home) -- node[label, right] {``I'm an Org''} (org);
+        \draw[arrow] (home) -- node[label]        {Bell icon} (notif);
+        \draw[arrow] (donor) -- (form);
+        \draw[arrow] (form) -- node[label, left] {Submit} (cards);
+        \draw[arrow] (org) -- (search);
+        \draw[arrow] (search) -- node[label, right] {Results} (foodlist);
+    \end{tikzpicture}
+    \caption{User Interface Navigation Flow}
+\end{figure}
+
+% ============================================================
+\section{Project Directory Structure}
+% ============================================================
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\small, frame=single, caption={Project File Structure}]
+food-share/
+|-- index.html              # HTML entry point
+|-- package.json            # Dependencies & scripts
+|-- vite.config.js          # Vite configuration
+|-- public/                 # Static assets
+|-- src/
+|   |-- main.jsx            # React DOM render entry
+|   |-- App.jsx             # Root component + Routes
+|   |-- App.css             # Component-level styles
+|   |-- index.css           # Global styles & design system
+|   |-- context/
+|   |   |-- FoodContext.jsx  # State management (Reducer + Context)
+|   |-- components/
+|   |   |-- Navbar.jsx       # Navigation bar with notifications
+|   |   |-- Footer.jsx       # Page footer
+|   |   |-- DonorForm.jsx    # Food posting form (Class component)
+|   |   |-- FoodCard.jsx     # Food item card (Stateless class)
+|   |   |-- NotificationPanel.jsx # Notification dropdown
+|   |-- pages/
+|       |-- Home.jsx         # Landing page with hero & stats
+|       |-- DonorDashboard.jsx  # Donor's posting interface
+|       |-- OrgDashboard.jsx    # Organization's browse interface
+\end{lstlisting}
+
+% ============================================================
+\section{Advantages and Pros of the Project}
+% ============================================================
+
+\subsection{Social Impact}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Reduces Food Waste:} Directly connects surplus food from donors with organizations that serve the hungry, preventing edible food from reaching landfills.
+    \item \textbf{Fights Hunger:} Provides a systematic channel for NGOs and shelters to access food donations efficiently.
+    \item \textbf{Community Building:} Fosters a culture of sharing and social responsibility among restaurants, event organizers, and individuals.
+    \item \textbf{Environmental Benefit:} Reducing food waste decreases methane emissions from landfills, contributing to climate change mitigation.
+\end{enumerate}
+
+\subsection{Technical Advantages}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Modern React Architecture:} Leverages React 18 with both class components and functional components with hooks, demonstrating comprehensive React proficiency.
+    \item \textbf{Centralized State Management:} Uses \texttt{useReducer + Context API} pattern, providing Redux-like predictable state management without external dependencies.
+    \item \textbf{Zero Backend Dependency:} The current version runs entirely client-side, making it instantly deployable as a static site on platforms like Vercel, Netlify, or GitHub Pages.
+    \item \textbf{Lightning-Fast Development:} Vite's Hot Module Replacement (HMR) enables sub-second feedback during development.
+    \item \textbf{SPA Performance:} Client-side routing via React Router eliminates full-page reloads, providing instant navigation.
+    \item \textbf{Responsive Design:} CSS custom properties and mobile-first approach ensure the platform works seamlessly across desktop, tablet, and mobile devices.
+    \item \textbf{Minimal Dependencies:} Only 3 runtime dependencies (\texttt{react}, \texttt{react-dom}, \texttt{react-router-dom}), resulting in a lightweight bundle.
+    \item \textbf{Accessible \& Keyboard-Friendly:} Supports keyboard navigation (Escape to close panels), ARIA labels, and semantic HTML.
+\end{enumerate}
+
+\subsection{User Experience Advantages}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Intuitive Role-Based Interface:} Clear separation between Donor and Organization workflows with dedicated dashboards.
+    \item \textbf{Real-Time Notifications:} Organizations are instantly alerted when new food becomes available, reducing food spoilage window.
+    \item \textbf{Powerful Search \& Filtering:} Full-text search across multiple fields with status-based filtering enables quick food discovery.
+    \item \textbf{Visual Status Tracking:} Color-coded badges and status counts provide at-a-glance overview of the food redistribution pipeline.
+    \item \textbf{Form Validation:} Client-side validation prevents incomplete submissions and provides clear error messages.
+    \item \textbf{Micro-Animations:} Smooth entrance animations and toast notifications enhance the feel of a polished, production application.
+    \item \textbf{Dark Theme with Glassmorphism:} Modern, aesthetically pleasing design that reduces eye strain and conveys a premium feel.
+\end{enumerate}
+
+\subsection{Scalability and Extensibility}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Backend-Ready Architecture:} The reducer pattern can be easily connected to a REST API or GraphQL backend (Node.js/Express, FastAPI, etc.) by replacing local dispatch calls with API calls.
+    \item \textbf{Database Integration:} State shape maps directly to database schemas (MongoDB, PostgreSQL), requiring minimal refactoring.
+    \item \textbf{Authentication-Ready:} Role-based views (Donor vs. Organization) are already separated, making it straightforward to add JWT or OAuth authentication.
+    \item \textbf{Real-Time Capable:} The notification system can be upgraded to WebSocket-based real-time push notifications.
+    \item \textbf{Map Integration:} Location fields can be enhanced with Google Maps or Leaflet for visual pickup coordination.
+    \item \textbf{Analytics Dashboard:} The status tracking system provides natural aggregation points for impact metrics and reporting.
+\end{enumerate}
+
+% ============================================================
+\section{Use Case Diagram}
+% ============================================================
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        actor/.style={font=\small\bfseries, align=center},
+        usecase/.style={
+            ellipse, minimum width=3.5cm, minimum height=1.2cm,
+            draw=primary, thick, fill=primary!8, font=\scriptsize, align=center
+        },
+        arrow/.style={-Stealth, thick, color=gray!50},
+    ]
+        % System boundary
+        \draw[rounded corners=12pt, thick, dashed, color=primary!40, fill=primary!3]
+            (-1.5, -5.5) rectangle (7, 4.5);
+        \node[font=\small\bfseries, text=primary] at (2.75, 4) {Food Share System};
+
+        % Actors
+        \node[actor] (donor) at (-3, 1) {\includegraphics[width=0.6cm]{example-image-a}\\Donor};
+        \node[actor] (org)   at (9.5, 1)  {\includegraphics[width=0.6cm]{example-image-a}\\Organization};
+
+        % Use cases
+        \node[usecase] (post)     at (2.75, 3.2) {Post Excess Food};
+        \node[usecase] (validate) at (2.75, 1.8) {Validate Form Input};
+        \node[usecase] (view)     at (2.75, 0.4) {View Food Posts};
+        \node[usecase] (search)   at (2.75, -1)  {Search \& Filter};
+        \node[usecase] (accept)   at (2.75, -2.3){Request Pickup};
+        \node[usecase] (complete) at (2.75, -3.6){Mark Completed};
+        \node[usecase] (notifs)   at (2.75, -4.8){View Notifications};
+
+        % Donor connections
+        \draw[arrow] (donor.east) -- (post.west);
+        \draw[arrow] (donor.east) -- (validate.west);
+        \draw[arrow] (donor.east) -- (view.west);
+
+        % Org connections
+        \draw[arrow] (org.west) -- (view.east);
+        \draw[arrow] (org.west) -- (search.east);
+        \draw[arrow] (org.west) -- (accept.east);
+        \draw[arrow] (org.west) -- (complete.east);
+        \draw[arrow] (org.west) -- (notifs.east);
+
+        % Include/Extend
+        \draw[dashed, -Stealth, color=accent] (post) -- node[right, font=\tiny, text=accent] {$\ll$include$\gg$} (validate);
+    \end{tikzpicture}
+    \caption{Use Case Diagram — Food Share System}
+\end{figure}
+
+% ============================================================
+\section{Sequence Diagram — Food Posting Flow}
+% ============================================================
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        lifeline/.style={dashed, gray!40},
+        msg/.style={-Stealth, thick, color=primary!70},
+        rmsg/.style={Stealth-, thick, dashed, color=secondary!70},
+        actor/.style={rectangle, rounded corners=4pt, draw=primary, thick, fill=primary!10,
+                      minimum width=2cm, minimum height=0.8cm, font=\scriptsize\bfseries, align=center},
+    ]
+        % Actors
+        \node[actor] (donor)  at (0,  0) {Donor};
+        \node[actor] (form)   at (3.5,0) {DonorForm};
+        \node[actor] (ctx)    at (7,  0) {FoodContext};
+        \node[actor] (org)    at (10.5,0) {OrgDashboard};
+
+        % Lifelines
+        \foreach \x in {0, 3.5, 7, 10.5} {
+            \draw[lifeline] (\x, -0.4) -- (\x, -7.5);
+        }
+
+        % Messages
+        \draw[msg]  (0, -1)   -- node[above, font=\tiny] {Fill form fields} (3.5, -1);
+        \draw[msg]  (0, -1.8) -- node[above, font=\tiny] {Click ``Post Food''} (3.5, -1.8);
+        \draw[msg]  (3.5, -2.6) -- node[above, font=\tiny] {validate()} (3.5, -2.6);
+        \draw[msg]  (3.5, -3.4) -- node[above, font=\tiny] {dispatch(ADD\_POST)} (7, -3.4);
+        \draw[msg]  (7, -4.2) -- node[above, font=\tiny] {Update posts[] + notifications[]} (7, -4.2);
+        \draw[rmsg] (7, -5)   -- node[above, font=\tiny] {New state (re-render)} (10.5, -5);
+        \draw[rmsg] (3.5, -5.8) -- node[above, font=\tiny] {Show success toast} (0, -5.8);
+        \draw[msg]  (10.5, -6.6) -- node[above, font=\tiny] {New food appears in list} (10.5, -6.6);
+
+        % Self-call indicator
+        \draw[msg, rounded corners=3pt] (3.5, -2.3) -- (4.2, -2.3) -- (4.2, -2.9) -- (3.5, -2.9);
+        \draw[msg, rounded corners=3pt] (7, -3.9)   -- (7.7, -3.9) -- (7.7, -4.5) -- (7, -4.5);
+    \end{tikzpicture}
+    \caption{Sequence Diagram — Food Posting and Notification Flow}
+\end{figure}
+
+% ============================================================
+\section{Deployment Architecture}
+% ============================================================
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        box/.style={
+            rectangle, rounded corners=6pt, minimum width=3.5cm, minimum height=1.2cm,
+            draw=#1, thick, fill=#1!10, font=\small\bfseries, align=center
+        },
+        arrow/.style={-Stealth, thick, color=gray!50},
+    ]
+        \node[box=primary] (dev) at (-4, 2) {Developer\\Machine};
+        \node[box=accent]  (vite) at (0, 2) {Vite\\Build Tool};
+        \node[box=secondary] (static) at (4, 2) {Static Assets\\(HTML/JS/CSS)};
+        \node[box=primary!70, minimum width=9cm] (cdn) at (2, 0) {CDN / Hosting (Vercel / Netlify / GitHub Pages)};
+        \node[box=accent!80] (user) at (2, -2) {End User Browser};
+
+        \draw[arrow] (dev) -- node[above, font=\tiny, text=gray] {npm run build} (vite);
+        \draw[arrow] (vite) -- node[above, font=\tiny, text=gray] {Bundle} (static);
+        \draw[arrow] (static) -- (cdn);
+        \draw[arrow] (cdn) -- node[right, font=\tiny, text=gray] {HTTP/HTTPS} (user);
+    \end{tikzpicture}
+    \caption{Deployment Pipeline Architecture}
+\end{figure}
+
+% ============================================================
+\section{Future Enhancements}
+% ============================================================
+
+\begin{table}[H]
+    \centering
+    \caption{Planned Future Enhancements}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|c|l|X|}
+        \hline
+        \textbf{Priority} & \textbf{Enhancement} & \textbf{Description} \\
+        \hline
+        P0 & Backend API         & Node.js/Express or FastAPI backend with MongoDB/PostgreSQL \\
+        P0 & User Authentication & JWT-based login/signup with role-based access control \\
+        P1 & Real-Time Notifications & WebSocket integration for push notifications \\
+        P1 & Map Integration     & Google Maps / Leaflet for location-based pickup coordination \\
+        P1 & Image Upload        & Photo upload for food items to improve trust and transparency \\
+        P2 & Rating System       & Donors and organizations can rate each other \\
+        P2 & Analytics Dashboard & Charts and metrics: food saved, pickups completed, impact \\
+        P2 & Mobile App          & React Native port for Android and iOS \\
+        P3 & AI Food Recognition & ML model to auto-categorize food from uploaded images \\
+        P3 & Route Optimization  & Optimize delivery routes for organizations with multiple pickups \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+% ============================================================
+\section{Conclusion}
+% ============================================================
+
+The \textbf{Food Share} platform demonstrates a complete, production-ready architecture for addressing the critical problem of food waste and hunger. Built with modern web technologies — React 18, Vite, and the Context API — the application provides:
+
+\begin{itemize}[leftmargin=*]
+    \item A \textbf{seamless donor experience} for posting excess food with validated forms and instant feedback.
+    \item A \textbf{powerful organization dashboard} with search, filtering, and one-click pickup management.
+    \item A \textbf{real-time notification system} that minimizes the time between food posting and collection.
+    \item A \textbf{clean, extensible architecture} ready for backend integration, authentication, and scale.
+\end{itemize}
+
+By combining social impact with technical excellence, Food Share serves as both a meaningful real-world application and a comprehensive demonstration of modern React development patterns including \texttt{useState}, \texttt{useEffect}, \texttt{useReducer}, \texttt{useContext}, \texttt{useRef}, \texttt{useCallback}, class components, and client-side routing.
+
+\vspace{1cm}
+\begin{center}
+    \textit{``Share Food, Spread Hope — One Meal at a Time.''}
+\end{center}
+
+% ============================================================
+\end{document}
